@@ -45,9 +45,11 @@ import jakarta.validation.constraints.Size;
 public class ArticlesController {
 
 	private final DSLContext dsl;
+	private final io.micrometer.core.instrument.Timer articleListTimer;
 
-	public ArticlesController(DSLContext dsl) {
+	public ArticlesController(DSLContext dsl, io.micrometer.core.instrument.MeterRegistry registry) {
 		this.dsl = dsl;
+		this.articleListTimer = registry.timer("realworld.articles.list");
 	}
 
 	@PostMapping("/articles")
@@ -121,6 +123,11 @@ public class ArticlesController {
 			@RequestParam(value = "author", required = false) String author,
 			@AuthenticationPrincipal AuthenticatedUser user) {
 
+		return this.articleListTimer.record(() -> listArticles(offset, limit, tag, favoritedBy, author, user));
+	}
+
+	private ResponseEntity<ArticleDataList> listArticles(int offset, int limit, String tag, String favoritedBy,
+			String author, AuthenticatedUser user) {
 		List<Condition> filters = new ArrayList<>();
 
 		if (StringUtils.hasText(tag)) {

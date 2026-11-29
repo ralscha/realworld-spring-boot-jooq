@@ -39,6 +39,8 @@ Useful public endpoints:
 
 - `GET /api/tags`
 - `GET /api/articles`
+
+  To select articles by tag and author, run `curl --get http://localhost:8080/api/articles --data-urlencode "tag=java" --data-urlencode "author=jane"`.
 - `GET /api/articles/{slug}`
 - `GET /api/articles/{slug}/comments`
 - `GET /api/profiles/{username}`
